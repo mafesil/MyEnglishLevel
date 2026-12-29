@@ -81,6 +81,7 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
 .section-scores b{color:var(--ink)}
 .rev .transcript{margin-top:10px}
 .hidden{display:none!important}
+.back-cover{flex:none;background:transparent;color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:800}.back-cover:active{background:rgba(245,185,66,.15)}
 </style>
 </head>
 <body>
@@ -89,11 +90,11 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
   <h1>MyEnglish<span>Level</span></h1>
   <p class="sub">Provas de inglês por nível, no formato de certificação</p>
   <p class="tap">Toque para entrar</p>
-  <p class="cover-credit">Desenvolvido por <b>Matheus Bruno</b> · Versão 2026.12.29.3</p>
+  <p class="cover-credit">Desenvolvido por <b>Matheus Bruno</b> · Versão 2026.12.29.4</p>
 </section>
 
 <main id="home" class="hidden">
-  <header class="top"><h2>MyEnglish<span>Level</span></h2></header>
+  <header class="top"><button class="back-cover" type="button" data-back-cover aria-label="Voltar para a capa">← Capa</button><h2>MyEnglish<span>Level</span></h2></header>
   <div class="modes" role="group" aria-label="Modo">
     <button id="modeProva" type="button">Modo prova</button>
     <button id="modeTreino" type="button">Modo treino</button>
@@ -106,6 +107,7 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
 
 <main id="exam" class="hidden">
   <div class="exam-head">
+    <button class="back-cover" type="button" data-back-cover aria-label="Voltar para a capa">← Capa</button>
     <span id="examTitle"></span>
     <span class="timer" id="timer">35:00</span>
   </div>
@@ -133,6 +135,7 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
 </main>
 
 <main id="result" class="hidden">
+  <button class="back-cover" type="button" data-back-cover aria-label="Voltar para a capa">← Capa</button>
   <div class="result">
     <h2 id="resultTitle"></h2>
     <div class="score-ring" id="scoreRing"><div id="scorePct"></div></div>
@@ -358,6 +361,12 @@ function finishExam(){
   show("result");
 }
 
+function goCover(){
+  if(cur){ persist(); clearInterval(cur.timerId); }
+  const p = $("player"); if(p && !p.paused) p.pause();
+  show("cover");
+}
+document.querySelectorAll("[data-back-cover]").forEach(b=>{ b.onclick = goCover; });
 $("cover").onclick = renderHome;
 $("modeProva").onclick = ()=>{ store.mode="prova"; save(); renderHome(); };
 $("modeTreino").onclick = ()=>{ store.mode="treino"; save(); renderHome(); };
