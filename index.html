@@ -98,7 +98,7 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
   <h1>MyEnglish<span>Level</span></h1>
   <p class="sub">Provas de inglês por nível, no formato de certificação</p>
   <p class="tap">Toque para entrar</p>
-  <p class="cover-credit">Desenvolvido por <b>Matheus Bruno</b> · Versão 2026.12.30.1</p>
+  <p class="cover-credit">Desenvolvido por <b>Matheus Bruno</b> · Versão 2026.12.30.2</p>
 </section>
 
 <main id="home" class="hidden">
@@ -224,7 +224,13 @@ function atualizarContadores(){
 }
 let cur = null; // {level, mode, idx, answers:[], secondsLeft, timerId, finished}
 
-function show(id){ ["cover","home","exam","result","revisao"].forEach(x=>$(x).classList.toggle("hidden", x!==id)); window.scrollTo(0,0); }
+function pararAudio(){
+  const p = $("player");
+  if(!p) return;
+  try{ p.pause(); }catch(e){}
+  try{ p.currentTime = 0; }catch(e){}
+}
+function show(id){ pararAudio(); ["cover","home","exam","result","revisao"].forEach(x=>$(x).classList.toggle("hidden", x!==id)); window.scrollTo(0,0); }
 
 function renderHome(){
   $("modeProva").classList.toggle("on", store.mode==="prova");
@@ -469,7 +475,6 @@ function renderRevisao(){
 
 function goCover(){
   if(cur && !cur.finished){ persist(); clearInterval(cur.timerId); }
-  const p = $("player"); if(p && !p.paused) p.pause();
   show("cover");
 }
 document.querySelectorAll("[data-back-cover]").forEach(b=>{ b.onclick = goCover; });
@@ -477,8 +482,8 @@ $("cover").onclick = renderHome;
 $("modeProva").onclick = ()=>{ store.mode="prova"; save(); renderHome(); };
 $("modeTreino").onclick = ()=>{ store.mode="treino"; save(); renderHome(); };
 $("continueCard").onclick = ()=>{ if(store.progress) startExam(store.progress.level, store.progress.mode, store.progress); };
-$("prevBtn").onclick = ()=>{ if(cur.idx>0){ cur.idx--; store.progress.idx=cur.idx; save(); renderQuestion(); } };
-$("nextBtn").onclick = ()=>{ if(cur.idx<DADOS[cur.level].length-1){ cur.idx++; store.progress.idx=cur.idx; save(); renderQuestion(); } };
+$("prevBtn").onclick = ()=>{ if(cur.idx>0){ pararAudio(); cur.idx--; store.progress.idx=cur.idx; save(); renderQuestion(); } };
+$("nextBtn").onclick = ()=>{ if(cur.idx<DADOS[cur.level].length-1){ pararAudio(); cur.idx++; store.progress.idx=cur.idx; save(); renderQuestion(); } };
 $("quitBtn").onclick = ()=>{ clearInterval(cur.timerId); renderHome(); };
 $("finishBtn").onclick = ()=>{
   const blank = cur.answers.filter(a=>a==null).length;
