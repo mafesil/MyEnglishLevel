@@ -28,15 +28,23 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
 .modes{display:flex;gap:8px;margin:16px 0}
 .modes button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--dim);font-weight:700}
 .modes button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
-.mode-note{color:var(--dim);font-size:13.5px;margin:-6px 0 14px}
 .levels{display:grid;gap:12px}
 .level{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .level .badge{font-size:22px;font-weight:900;background:var(--surface2);border-radius:12px;padding:12px 14px;color:var(--amber);flex:none}
 .level h3{margin:0 0 3px;font-size:17px}.level p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.45}
 .level .best{margin-left:auto;text-align:right;flex:none;color:var(--dim);font-size:12.5px}.level .best b{display:block;color:var(--green);font-size:17px}
 .continue-card{width:100%;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--amber);background:rgba(245,166,35,.1);color:var(--ink);margin-bottom:14px;font-weight:700}
-.listen{margin-top:16px;padding:16px;border-radius:16px;border:1px dashed var(--line);color:var(--dim)}
-.listen b{color:var(--ink)}
+.revisao-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;border-radius:16px;border:1.5px solid var(--amber);background:var(--surface);color:var(--ink);margin-bottom:14px;font-weight:800;font-size:17px}
+.revisao-btn .count{margin-left:auto;flex:none;background:var(--amber);color:#1a1405;border-radius:99px;padding:3px 14px;font-size:15px;font-weight:900}
+.rev-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.rev-head h2{margin:0;font-size:24px}
+.rev-head .count{background:var(--amber);color:#1a1405;border-radius:99px;padding:3px 14px;font-size:15px;font-weight:900}
+.empty{color:var(--dim);font-weight:700;font-size:17px;padding:8px 2px}
+.rev .options{margin-top:12px}
+.rev .passage{margin-top:12px;margin-bottom:12px}
+.option .tag{margin-left:auto;flex:none;font-size:13px;font-weight:800}
+.option.wrong .tag{color:var(--red)}
+.option.right .tag{color:var(--green)}
 .exam-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--dim);font-size:13.5px;font-weight:700}
 .timer{font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--ink)}
 .progress{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:12px 0 18px}
@@ -90,7 +98,7 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
   <h1>MyEnglish<span>Level</span></h1>
   <p class="sub">Provas de inglês por nível, no formato de certificação</p>
   <p class="tap">Toque para entrar</p>
-  <p class="cover-credit">Desenvolvido por <b>Matheus Bruno</b> · Versão 2026.12.29.4</p>
+  <p class="cover-credit">Desenvolvido por <b>Matheus Bruno</b> · Versão 2026.12.30.1</p>
 </section>
 
 <main id="home" class="hidden">
@@ -99,10 +107,9 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
     <button id="modeProva" type="button">Modo prova</button>
     <button id="modeTreino" type="button">Modo treino</button>
   </div>
-  <p class="mode-note" id="modeNote"></p>
   <button class="continue-card hidden" id="continueCard" type="button"></button>
+  <button class="revisao-btn" id="revisaoBtn" type="button"><span>↺ Revisão das erradas</span><span class="count" id="revisaoCount">0</span></button>
   <div class="levels" id="levels"></div>
-  <div class="listen"><b>Listening (escuta)</b> — 10 questões por nível com áudio natural. No modo prova, cada áudio pode ser ouvido <b>2 vezes</b>, como na certificação; a transcrição aparece na revisão. Sem voz robótica.</div>
 </main>
 
 <main id="exam" class="hidden">
@@ -129,7 +136,7 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
     <button id="nextBtn" type="button" class="primary">Próxima →</button>
   </div>
   <div class="nav">
-    <button id="quitBtn" type="button">Sair (progresso salvo)</button>
+    <button id="quitBtn" type="button">Sair</button>
     <button id="finishBtn" type="button" class="primary">Terminar prova</button>
   </div>
 </main>
@@ -147,9 +154,22 @@ header.top h2{margin:0;font-size:26px}header.top h2 span{color:var(--amber)}
       <button id="againBtn" type="button">Refazer</button>
       <button id="homeBtn" type="button" class="primary">Voltar aos níveis</button>
     </div>
+    <div class="nav">
+      <button id="revisaoBtnResult" type="button">↺ Revisão das erradas · <span id="revisaoCountResult">0</span></button>
+    </div>
   </div>
   <h3>Revisão questão a questão</h3>
   <div class="review" id="review"></div>
+</main>
+
+<main id="revisao" class="hidden">
+  <div class="rev-head">
+    <button class="back-cover" type="button" id="revisaoBackBtn" aria-label="Voltar aos níveis">← Níveis</button>
+    <h2>Revisão das erradas</h2>
+    <span class="count" id="revisaoCountHead">0</span>
+  </div>
+  <p class="empty hidden" id="revisaoEmpty">Nenhuma errada.</p>
+  <div class="review" id="revisaoList" style="margin-top:0"></div>
 </main>
 
 <script>
@@ -166,16 +186,50 @@ const $ = id => document.getElementById(id);
 let store = {best:{}, progress:null, mode:"prova"};
 try{ const s = JSON.parse(localStorage.getItem("myenglishlevel-v1") || localStorage.getItem("provaup-v1")); if(s && typeof s==="object") store = Object.assign(store,s); }catch(e){}
 function save(){ try{ localStorage.setItem("myenglishlevel-v1", JSON.stringify(store)); }catch(e){} }
-let cur = null; // {level, mode, idx, answers:[], secondsLeft, timerId}
+// Respostas marcadas (certas e erradas) em chave separada: a chave acima,
+// com progresso e melhor nota, não é tocada por esta parte.
+const RESPOSTAS_KEY = "myenglishlevel-respostas-v1";
+function normalizarRespostas(arr, n){
+  const out = new Array(n).fill(null);
+  if(Array.isArray(arr)) for(let i=0;i<n;i++){ const v = arr[i]; if(Number.isInteger(v) && v>=0 && v<4) out[i] = v; }
+  return out;
+}
+let respostas = {};
+Object.keys(DADOS).forEach(lv=>{ respostas[lv] = new Array(DADOS[lv].length).fill(null); });
+function saveRespostas(){ try{ localStorage.setItem(RESPOSTAS_KEY, JSON.stringify(respostas)); }catch(e){} }
+try{
+  const raw = localStorage.getItem(RESPOSTAS_KEY);
+  if(raw!=null){
+    const s = JSON.parse(raw);
+    if(s && typeof s==="object") Object.keys(DADOS).forEach(lv=>{ respostas[lv] = normalizarRespostas(s[lv], DADOS[lv].length); });
+  } else if(store.progress && DADOS[store.progress.level]){
+    // primeira vez: aproveita as marcações do progresso em andamento, sem alterá-lo
+    respostas[store.progress.level] = normalizarRespostas(store.progress.answers, DADOS[store.progress.level].length);
+    saveRespostas();
+  }
+}catch(e){}
+function erradas(){
+  const list = [];
+  Object.keys(DADOS).forEach(lv=>DADOS[lv].forEach((q,i)=>{
+    const a = respostas[lv][i];
+    if(a!=null && a!==q.certa) list.push({lv, i, q, a});
+  }));
+  return list;
+}
+function atualizarContadores(){
+  const n = erradas().length;
+  $("revisaoCount").textContent = n;
+  $("revisaoCountResult").textContent = n;
+  $("revisaoCountHead").textContent = n;
+}
+let cur = null; // {level, mode, idx, answers:[], secondsLeft, timerId, finished}
 
-function show(id){ ["cover","home","exam","result"].forEach(x=>$(x).classList.toggle("hidden", x!==id)); window.scrollTo(0,0); }
+function show(id){ ["cover","home","exam","result","revisao"].forEach(x=>$(x).classList.toggle("hidden", x!==id)); window.scrollTo(0,0); }
 
 function renderHome(){
   $("modeProva").classList.toggle("on", store.mode==="prova");
   $("modeTreino").classList.toggle("on", store.mode==="treino");
-  $("modeNote").textContent = store.mode==="prova"
-    ? "Como na certificação: cronômetro de 35 minutos, sem mostrar acerto durante. Resultado e revisão no fim. Aprovação: 60% ou mais."
-    : "Feedback imediato a cada questão, com explicação em português e transcrição do Listening após responder. Sem cronômetro regressivo.";
+  atualizarContadores();
   const cc = $("continueCard");
   if(store.progress){
     const p = store.progress;
@@ -196,15 +250,17 @@ function renderHome(){
 }
 
 function persist(){
-  store.progress = {level:cur.level, mode:cur.mode, idx:cur.idx, answers:cur.answers, plays:cur.plays, secondsLeft:cur.secondsLeft};
+  respostas[cur.level] = cur.answers.slice();
+  saveRespostas();
+  store.progress = {level:cur.level, mode:cur.mode, idx:cur.idx, answers:cur.answers.slice(), plays:cur.plays, secondsLeft:cur.secondsLeft};
   save();
 }
 function startExam(level, mode, saved){
   const n = DADOS[level].length;
-  cur = saved ? Object.assign({}, saved) : {level, mode, idx:0, answers:new Array(n).fill(null), plays:new Array(n).fill(0), secondsLeft:TEMPO_PROVA};
-  cur.level = level; cur.mode = mode;
-  if(!Array.isArray(cur.answers)) cur.answers = [];
-  cur.answers = cur.answers.slice(0, n); while(cur.answers.length < n) cur.answers.push(null);
+  cur = saved ? Object.assign({}, saved) : {level, mode, idx:0, plays:new Array(n).fill(0), secondsLeft:TEMPO_PROVA};
+  cur.level = level; cur.mode = mode; cur.finished = false;
+  // marcações salvas do nível valem na prova e no treino
+  cur.answers = respostas[level].slice();
   if(!Array.isArray(cur.plays)) cur.plays = [];
   cur.plays = cur.plays.slice(0, n); while(cur.plays.length < n) cur.plays.push(0);
   if(typeof cur.idx!=="number" || cur.idx<0 || cur.idx>=n) cur.idx = 0;
@@ -253,8 +309,7 @@ function renderQuestion(){
       else if(i===chosen) b.classList.add("wrong");
     }
     b.onclick = ()=>{
-      if(cur.mode==="treino" && cur.answers[cur.idx]!=null) return;
-      cur.answers[cur.idx] = i;
+      cur.answers[cur.idx] = cur.answers[cur.idx]===i ? null : i;
       persist(); renderQuestion();
     };
     box.appendChild(b);
@@ -263,7 +318,7 @@ function renderQuestion(){
   if(cur.mode==="treino" && chosen!=null){
     const ok = chosen===q.certa;
     fb.className = "feedback "+(ok?"ok":"no");
-    fb.textContent = (ok?"✅ Certo! ":"❌ Não foi dessa vez. A certa é a letra "+"abcd"[q.certa]+". ")+q.explicacao;
+    fb.textContent = (ok?"✅ Certo! ":"❌ Errada. Certa: letra "+"abcd"[q.certa]+". ")+q.explicacao;
     if(q.secao==="Listening" && q.texto){
       const t = document.createElement("div"); t.className = "transcript";
       t.textContent = "Transcrição:\n" + q.texto; fb.appendChild(t);
@@ -283,18 +338,16 @@ function renderAudio(q){
   const plays = cur.plays[cur.idx] || 0;
   if(!q.audioPronto){
     btn.disabled = true; btn.textContent = "🎧 Áudio em breve";
-    note.textContent = "Áudio natural em produção. Sem voz robótica.";
+    note.textContent = "";
     return;
   }
   if(cur.mode==="prova" && plays>=LIMITE_PLAYS){
     btn.disabled = true; btn.textContent = "▶ Ouvir";
-    note.textContent = "Você já ouviu este áudio 2 vezes, como na certificação.";
+    note.textContent = plays + " de " + LIMITE_PLAYS;
     return;
   }
   btn.disabled = false; btn.textContent = "▶ Ouvir";
-  note.textContent = cur.mode==="prova"
-    ? "Modo prova: restam " + (LIMITE_PLAYS-plays) + " reprodução(ões) desta questão."
-    : "Modo treino: ouça quantas vezes quiser. A transcrição aparece depois de responder.";
+  note.textContent = cur.mode==="prova" ? plays + " de " + LIMITE_PLAYS : "";
 }
 $("playBtn").onclick = ()=>{
   const q = DADOS[cur.level][cur.idx];
@@ -306,7 +359,7 @@ $("playBtn").onclick = ()=>{
   player.src = "audio/" + q.audio + ".mp3";
   const fail = ()=>{
     cur.plays[cur.idx] = Math.max(0, cur.plays[cur.idx]-1); persist();
-    err.textContent = "⚠️ Não consegui tocar o áudio. Confira a conexão e toque em Ouvir de novo.";
+    err.textContent = "⚠️ Áudio não tocou.";
     err.style.display = "block"; renderAudio(q); err.style.display = "block";
   };
   try{
@@ -318,11 +371,15 @@ $("playBtn").onclick = ()=>{
 
 function finishExam(){
   clearInterval(cur.timerId);
+  cur.finished = true;
   const qs = DADOS[cur.level];
   const acertos = qs.reduce((n,q,i)=>n+(cur.answers[i]===q.certa?1:0),0);
   const pct = Math.round(acertos/qs.length*100);
   if(store.best[cur.level]==null || pct>store.best[cur.level]) store.best[cur.level]=pct;
+  respostas[cur.level] = cur.answers.slice();
+  saveRespostas();
   store.progress = null; save();
+  atualizarContadores();
   $("resultTitle").textContent = "Resultado — "+cur.level+" · "+NIVEL_INFO[cur.level].nome;
   $("scoreRing").style.setProperty("--pct", pct);
   $("scorePct").textContent = pct+"%";
@@ -333,8 +390,8 @@ function finishExam(){
     .map(sec=>"<span>"+sec+" <b>"+porSecao[sec][0]+"/"+porSecao[sec][1]+"</b></span>").join("");
   const pass = pct>=60;
   $("resultPass").className = pass?"pass":"fail";
-  $("resultPass").textContent = pass ? "✅ Aprovado neste nível (corte de 60%)" : "Ainda não atingiu o corte de 60% — revise abaixo e tente de novo";
-  $("resultEquiv").textContent = NIVEL_INFO[cur.level].equiv+" Equivalências são aproximadas; cada instituição define a nota que aceita.";
+  $("resultPass").textContent = pass ? "✅ Aprovado · corte de 60%" : "❌ Abaixo do corte de 60%";
+  $("resultEquiv").textContent = NIVEL_INFO[cur.level].equiv;
   const rev = $("review"); rev.innerHTML="";
   qs.forEach((q,i)=>{
     const d = document.createElement("div"); d.className="rev";
@@ -361,8 +418,57 @@ function finishExam(){
   show("result");
 }
 
+function renderRevisao(){
+  atualizarContadores();
+  const list = erradas();
+  $("revisaoEmpty").classList.toggle("hidden", list.length>0);
+  const box = $("revisaoList"); box.innerHTML = "";
+  list.forEach(({lv, i, q, a})=>{
+    const d = document.createElement("div"); d.className = "rev";
+    const tag = document.createElement("span"); tag.className = "section-tag";
+    tag.textContent = lv + " · " + q.secao + " · Questão " + (i+1);
+    d.appendChild(tag);
+    if(q.secao==="Reading" && q.texto){
+      const p = document.createElement("div"); p.className = "passage"; p.textContent = q.texto;
+      d.appendChild(p);
+    }
+    const qq = document.createElement("div"); qq.className = "q"; qq.textContent = q.pergunta;
+    d.appendChild(qq);
+    const opts = document.createElement("div"); opts.className = "options";
+    q.opcoes.forEach((op, j)=>{
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "option";
+      if(j===a) b.classList.add("wrong");
+      if(j===q.certa) b.classList.add("right");
+      b.innerHTML = '<span class="letter">'+"abcd"[j]+"</span><span></span>";
+      b.children[1].textContent = op;
+      if(j===a || j===q.certa){
+        const t = document.createElement("span"); t.className = "tag";
+        t.textContent = j===a ? "sua resposta · errada" : "certa";
+        b.appendChild(t);
+      }
+      b.onclick = ()=>{
+        respostas[lv][i] = respostas[lv][i]===j ? null : j;
+        saveRespostas();
+        if(cur && cur.level===lv) cur.answers[i] = respostas[lv][i];
+        renderRevisao();
+      };
+      opts.appendChild(b);
+    });
+    d.appendChild(opts);
+    const why = document.createElement("div"); why.className = "why"; why.textContent = q.explicacao;
+    d.appendChild(why);
+    if(q.secao==="Listening" && q.texto){
+      const t = document.createElement("div"); t.className = "transcript";
+      t.textContent = "Transcrição do áudio:\n" + q.texto; d.appendChild(t);
+    }
+    box.appendChild(d);
+  });
+  show("revisao");
+}
+
 function goCover(){
-  if(cur){ persist(); clearInterval(cur.timerId); }
+  if(cur && !cur.finished){ persist(); clearInterval(cur.timerId); }
   const p = $("player"); if(p && !p.paused) p.pause();
   show("cover");
 }
@@ -381,6 +487,9 @@ $("finishBtn").onclick = ()=>{
 };
 $("againBtn").onclick = ()=>startExam(cur.level, cur.mode, null);
 $("homeBtn").onclick = renderHome;
+$("revisaoBtn").onclick = renderRevisao;
+$("revisaoBtnResult").onclick = renderRevisao;
+$("revisaoBackBtn").onclick = renderHome;
 </script>
 </body>
 </html>
